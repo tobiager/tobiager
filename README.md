@@ -37,7 +37,7 @@ Always up for a new idea. [Let's talk](https://www.linkedin.com/in/tobias-orban/
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/stats-dark.svg"><img alt="Stars, contributions, pull requests and public repos, with contributions per week." src="https://raw.githubusercontent.com/tobiager/tobiager/output/stats-light.svg" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/skyline-dark.svg"><img alt="One block per day of contributions over the last year, with streak and languages." src="https://raw.githubusercontent.com/tobiager/tobiager/output/skyline-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/skyline-dark.svg"><img alt="The last year as a football pitch, one block per day of contributions, with commits by project." src="https://raw.githubusercontent.com/tobiager/tobiager/output/skyline-light.svg" width="100%"></picture>
 
 <details>
 <summary><b>My Transfergit card</b></summary>
