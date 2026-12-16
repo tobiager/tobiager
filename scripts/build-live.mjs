@@ -11,6 +11,17 @@ if (!token) throw new Error('Set GITHUB_TOKEN first.');
 
 // ---- data ----
 
+async function github(query, variables) {
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: { authorization: `bearer ${token}`, 'content-type': 'application/json', 'user-agent': username },
+    body: JSON.stringify({ query, variables }),
+  });
+  const json = await res.json();
+  if (!json.data?.user && !json.data?.repository) throw new Error(`GitHub API: ${res.status} ${JSON.stringify(json.errors ?? json)}`);
+  return json.data;
+}
+
 async function fetchProfile() {
   const query = `query($login:String!,$cursor:String){user(login:$login){
     pullRequests{totalCount}
@@ -23,17 +34,17 @@ async function fetchProfile() {
   let user, cursor = null;
   const repos = [];
   do {
-    const res = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
-      headers: { authorization: `bearer ${token}`, 'content-type': 'application/json', 'user-agent': username },
-      body: JSON.stringify({ query, variables: { login: username, cursor } }),
-    });
-    const json = await res.json();
-    if (!json.data?.user) throw new Error(`GitHub API: ${res.status} ${JSON.stringify(json.errors ?? json)}`);
-    user = json.data.user;
+    ({ user } = await github(query, { login: username, cursor }));
     repos.push(...user.repositories.nodes);
     cursor = user.repositories.pageInfo.hasNextPage ? user.repositories.pageInfo.endCursor : null;
   } while (cursor);
+
+  // Featured repos that belong to an organization. A missing one only costs its stars.
+  const featured = new Map(repos.map((r) => [r.name, r]));
+  for (const { owner, repo } of projects.filter((p) => p.owner)) {
+    const answer = await github('query($owner:String!,$repo:String!){repository(owner:$owner,name:$repo){name stargazerCount primaryLanguage{name}}}', { owner, repo }).catch(() => null);
+    if (answer?.repository) featured.set(repo, answer.repository);
+  }
 
   const { contributionCalendar, commitContributionsByRepository } = user.contributionsCollection;
   const { weeks, totalContributions } = contributionCalendar;
@@ -42,7 +53,7 @@ async function fetchProfile() {
     .map(({ repository, contributions }) => [repoNames[repository.name] ?? repository.name, contributions.totalCount])
     .sort((x, y) => y[1] - x[1]);
   return {
-    repos: new Map(repos.map((r) => [r.name, r])),
+    repos: featured,
     stars: repos.reduce((sum, r) => sum + r.stargazerCount, 0),
     publicRepos: user.repositories.totalCount,
     pullRequests: user.pullRequests.totalCount,
@@ -56,14 +67,15 @@ async function fetchProfile() {
 
 function drawProject(t, project, repo) {
   const meta = [project.language ?? repo?.primaryLanguage?.name].filter(Boolean);
-  const stars = repo ? compact(repo.stargazerCount) : null;
+  const stars = repo?.stargazerCount ? compact(repo.stargazerCount) : null;
+  const title = project.title ?? project.repo;
   const star = 'M0.0 -6.5L1.7 -2.3L6.2 -2.0L2.8 0.9L3.8 5.3L0.0 2.9L-3.8 5.3L-2.8 0.9L-6.2 -2.0L-1.7 -2.3Z';
   return svg({
     width: 840, height: 112,
-    label: `${project.repo}: ${project.description}`,
+    label: `${title}: ${project.description}`,
     css: `${fontFaces(['regular', 'bold', 'mono'])}
 .title{font:600 17px ${SANS};fill:${t.text}}.text{font:400 14.5px ${SANS};fill:${t.soft}}.meta{font:400 12.5px ${MONO};fill:${t.soft}}`,
-    body: `${panel(t, 840, 112)}${icon('github', 24, 23, 18, t.text)}<text x="52" y="38" class="title">${escapeXml(project.repo)}</text>${outArrow(806, 26, t.dim)}
+    body: `${panel(t, 840, 112)}${icon('github', 24, 23, 18, t.text)}<text x="52" y="38" class="title">${escapeXml(title)}</text>${outArrow(806, 26, t.dim)}
 <text x="24" y="65" class="text">${escapeXml(project.description)}</text>
 ${stars === null ? '' : `<path transform="translate(30 85)" d="${star}" fill="${t.accent}"/>`}
 <text x="${stars === null ? 24 : 43}" y="90" class="meta">${escapeXml([stars, ...meta].filter((v) => v !== null).join(' · '))}</text>`,
@@ -215,7 +227,7 @@ for (const t of themes) {
   save(path.join(out, `skyline-${t.id}.svg`), drawSkyline(t, data));
   for (const project of projects) {
     const repo = data.repos.get(project.repo);
-    if (!repo) console.warn(`::warning::"${project.repo}" is not a public repo of ${username}. Renamed? Its card has no stars.`);
+    if (!repo) console.warn(`::warning::"${project.repo}" was not found as a public repo. Renamed? Its card has no stars.`);
     save(path.join(out, `project-${project.repo.toLowerCase()}-${t.id}.svg`), drawProject(t, project, repo));
   }
 }

@@ -38,6 +38,7 @@ export const stack = [
 ];
 
 // `repo` has to match the repository name on GitHub. Stars and language are live.
+// For a repo that lives in an organization add `owner`, and `title` to show another name.
 export const projects = [
   {
     repo: 'UNNE-LSI',
@@ -45,6 +46,12 @@ export const projects = [
     language: 'in Spanish',
   },
   { repo: 'transfergit', description: 'Your GitHub, valued like a football player. Get a card for your README.' },
+  {
+    owner: 'Big-Brain-Oficial',
+    repo: 'Ship-BA',
+    title: 'Hablar con los ojos',
+    description: 'Lets people with ALS talk and use a computer with their eyes. Hackathon team project.',
+  },
   { repo: 'Erdus', description: 'Universal ER diagram converter: ERDPlus, SQL, Prisma, TypeORM and more.' },
   { repo: '208', description: "Messi's 208 games for Argentina, drawn as a GitHub contribution graph." },
 ];

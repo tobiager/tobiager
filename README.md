@@ -24,6 +24,8 @@ Always up for a new idea. [Let's talk](https://www.linkedin.com/in/tobias-orban/
   <br>
   <a href="https://github.com/tobiager/transfergit"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/project-transfergit-dark.svg"><img alt="transfergit: your GitHub, valued like a football player." src="https://raw.githubusercontent.com/tobiager/tobiager/output/project-transfergit-light.svg" width="100%"></picture></a>
   <br>
+  <a href="https://github.com/Big-Brain-Oficial/Ship-BA"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/project-ship-ba-dark.svg"><img alt="Hablar con los ojos: lets people with ALS talk and use a computer with their eyes. Hackathon team project." src="https://raw.githubusercontent.com/tobiager/tobiager/output/project-ship-ba-light.svg" width="100%"></picture></a>
+  <br>
   <a href="https://github.com/tobiager/Erdus"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/project-erdus-dark.svg"><img alt="Erdus: universal ER diagram converter." src="https://raw.githubusercontent.com/tobiager/tobiager/output/project-erdus-light.svg" width="100%"></picture></a>
   <br>
   <a href="https://github.com/tobiager/208"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/project-208-dark.svg"><img alt="208: Messi's 208 games for Argentina as a GitHub contribution graph." src="https://raw.githubusercontent.com/tobiager/tobiager/output/project-208-light.svg" width="100%"></picture></a>
@@ -57,6 +59,7 @@ Always up for a new idea. [Let's talk](https://www.linkedin.com/in/tobias-orban/
 | 2025 | Opened UNNE-LSI and launched Erdus |
 | 2026 | Built Clinicks, a hospital management system, with my university team |
 | 2026 | Launched Transfergit and published 208, a tribute to Messi after his last game for Argentina |
+| 2026 | Built Hablar con los ojos with my team at the Ship BA hackathon |
 
 </details>
 
