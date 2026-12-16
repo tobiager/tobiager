@@ -24,8 +24,9 @@ async function github(query, variables) {
 
 async function fetchProfile() {
   const query = `query($login:String!,$cursor:String){user(login:$login){
+    createdAt
     pullRequests{totalCount}
-    contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date weekday contributionCount contributionLevel}}}
+    contributionsCollection{contributionYears contributionCalendar{totalContributions weeks{contributionDays{date weekday contributionCount contributionLevel}}}
       commitContributionsByRepository(maxRepositories:100){contributions{totalCount} repository{name isPrivate}}}
     repositories(first:100,after:$cursor,ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false){
       totalCount pageInfo{hasNextPage endCursor}
@@ -46,7 +47,7 @@ async function fetchProfile() {
     if (answer?.repository) featured.set(repo, answer.repository);
   }
 
-  const { contributionCalendar, commitContributionsByRepository } = user.contributionsCollection;
+  const { contributionYears, contributionCalendar, commitContributionsByRepository } = user.contributionsCollection;
   const { weeks, totalContributions } = contributionCalendar;
   const work = commitContributionsByRepository
     .filter(({ repository }) => !repository.isPrivate && !repoHide.includes(repository.name))
@@ -60,7 +61,21 @@ async function fetchProfile() {
     contributions: totalContributions,
     weeks: weeks.map((w) => w.contributionDays),
     work,
+    joined: user.createdAt.slice(0, 10),
+    seasons: await fetchSeasons(contributionYears),
   };
+}
+
+// Every year on GitHub, day by day. Four at most, so the pitches stay readable.
+async function fetchSeasons(allYears) {
+  const now = new Date();
+  const years = [...allYears].sort().slice(-4);
+  const season = (y) => `y${y}:contributionsCollection(from:"${y}-01-01T00:00:00Z",to:"${y === now.getUTCFullYear() ? now.toISOString() : `${y}-12-31T23:59:59Z`}"){contributionCalendar{totalContributions weeks{contributionDays{date weekday contributionCount}}}}`;
+  const { user } = await github(`query($login:String!){user(login:$login){${years.map(season).join(' ')}}}`, { login: username });
+  return years.map((year) => {
+    const { totalContributions, weeks } = user[`y${year}`].contributionCalendar;
+    return { year, total: totalContributions, days: weeks.flatMap((w) => w.contributionDays).filter((d) => d.date.startsWith(year)) };
+  });
 }
 
 // ---- project cards ----
@@ -220,11 +235,113 @@ ${work.map(([name, n], i) => {
   });
 }
 
+// ---- season by season: every year is a football pitch ----
+
+function drawSeasons(t, { seasons, joined }) {
+  const LENGTH = 53, LANE = 10.6; // weeks in a pitch, and days from one pitch to the next
+  const depth = 7 + LANE * (seasons.length - 1);
+  const a = 776 / (LENGTH + depth), b = a * 0.42, inset = 0.08;
+  const ox = 32 + depth * a, oy = 124;
+  // Week and day on the ground -> x and y on the card, `up` pixels above the grass.
+  const at = (w, d, up = 0) => [round(ox + (w - d) * a), round(oy + (w + d) * b - up)];
+  const shape = (...points) => `M${points.map((p) => at(...p).join(' ')).join('L')}`;
+
+  const counts = seasons.flatMap((s) => s.days.map((d) => d.contributionCount)).filter(Boolean).sort((x, y) => x - y);
+  const top = counts.at(-1);
+  const level = (n) => [0.25, 0.5, 0.75].filter((q) => n > counts[Math.floor(q * (counts.length - 1))]).length;
+  const rise = (n) => 5 + 76 * Math.sqrt(n / top); // square root, so one huge day does not flatten the rest
+
+  const arc = (cw, cd, from, to) => Array.from({ length: 25 }, (_, i) => {
+    const angle = from + ((to - from) * i) / 24;
+    return [cw + 1.7 * Math.cos(angle), cd + 1.7 * Math.sin(angle)];
+  });
+
+  let months = '';
+  const pitches = seasons.map(({ year, days, total }, lane) => {
+    const o = lane * LANE, end = LENGTH, mid = LENGTH / 2;
+    const shift = new Date(Date.UTC(year, 0, 1)).getUTCDay();
+    const week = (date) => Math.floor(((Date.parse(date) - Date.UTC(year, 0, 1)) / 864e5 + shift) / 7);
+    const edges = Array.from({ length: 13 }, (_, m) => (m === 12 ? end : (Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / 864e5 / 7 + (m ? shift / 7 : 0)));
+
+    const grass = edges.slice(1).map((to, m) =>
+      `<path fill="${t.grass[m % 2]}" d="${shape([edges[m], o], [to, o], [to, o + 7], [edges[m], o + 7])}Z"/>`).join('');
+    const chalk = [
+      `${shape([0, o], [end, o], [end, o + 7], [0, o + 7])}Z`,
+      shape([mid, o], [mid, o + 7]),
+      `${shape(...arc(mid, o + 3.5, 0, 2 * Math.PI))}Z`,
+      shape([0, o + 1], [4, o + 1], [4, o + 6], [0, o + 6]),
+      shape([0, o + 2.3], [1.5, o + 2.3], [1.5, o + 4.7], [0, o + 4.7]),
+      shape([end, o + 1], [end - 4, o + 1], [end - 4, o + 6], [end, o + 6]),
+      shape([end, o + 2.3], [end - 1.5, o + 2.3], [end - 1.5, o + 4.7], [end, o + 4.7]),
+    ].join('');
+    // The year is painted on the ground, along the far touchline.
+    const paint = `<text transform="matrix(${round(a)} ${round(b)} ${-round(a)} ${round(b)} ${at(0.5, o - 0.8).join(' ')})" font-size="3.1" class="paint">${year}</text>`;
+    const [cornerX, cornerY] = at(end, o + 7);
+    const count = `<text x="${round(cornerX + 12)}" y="${round(cornerY + 25)}" text-anchor="middle" class="small"><tspan class="count">${total.toLocaleString('en-US')}</tspan> in ${year}</text>`;
+
+    if (lane === seasons.length - 1) {
+      months = edges.slice(0, 12).map((from, m) => {
+        const [x, y] = at((from + edges[m + 1]) / 2, o + 7);
+        return `<text x="${x - 6}" y="${y + 17}" text-anchor="middle" class="month">${new Date(Date.UTC(year, m, 1)).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })}</text>`;
+      }).join('');
+    }
+
+    const weeks = new Map();
+    for (const { date, weekday, contributionCount: n } of days) {
+      if (!n) continue;
+      const w = week(date), d = o + weekday, up = rise(n);
+      const [roof, left, right] = t.blocks[level(n)];
+      const [w0, w1, d0, d1] = [w + inset, w + 1 - inset, d + inset, d + 1 - inset];
+      weeks.set(w, `${weeks.get(w) ?? ''}<path fill="${left}" d="${shape([w0, d1, up], [w1, d1, up], [w1, d1], [w0, d1])}Z"/><path fill="${right}" d="${shape([w1, d1, up], [w1, d0, up], [w1, d0], [w1, d1])}Z"/><path fill="${roof}" d="${shape([w0, d0, up], [w1, d0, up], [w1, d1, up], [w0, d1, up])}Z"/>`);
+    }
+    const blocks = [...weeks].sort((x, y) => x[0] - y[0]).map(([w, faces]) =>
+      `<g class="in" style="animation-delay:${round(0.2 + lane * 0.5 + w * 0.02)}s">${faces}</g>`).join('');
+
+    // Corner flags: the day the account was created and the projects that came out that year.
+    const pins = [{ date: joined, label: 'Joined GitHub' }, ...milestones].filter((m) => m.date.startsWith(year)).map((m) => {
+      const n = days.find((d) => d.date === m.date)?.contributionCount ?? 0;
+      const d = new Date(m.date).getUTCDay();
+      const [x, y] = at(week(m.date) + 0.5, o + d + 0.5, n ? rise(n) : 0);
+      const tip = y - (m.pole ?? 26);
+      const left = m.side === 'left';
+      return `<path d="M${x} ${y}V${tip}" stroke="${t.text}" stroke-width="1.2"/><path d="M${x} ${tip}l${left ? -9 : 9} 4l${left ? 9 : -9} 4Z" fill="${t.accent}"/><text x="${x + (left ? -14 : 14)}" y="${tip + 8}" text-anchor="${left ? 'end' : 'start'}" class="flag">${escapeXml(m.label)}</text>`;
+    }).join('');
+
+    return { ground: `${grass}<path d="${chalk}" fill="none" stroke="${t.chalk}" stroke-width="1.2" stroke-linejoin="round"/>${paint}${count}`, blocks, pins };
+  });
+
+  const day = (date, options = {}) => new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC', ...options });
+  const all = seasons.flatMap((s) => s.days);
+  const best = all.find((d) => d.contributionCount === top);
+  let streak = { length: 0 }, run = [];
+  for (const d of all) {
+    run = d.contributionCount ? [...run, d.date] : [];
+    if (run.length > streak.length) streak = { length: run.length, from: run[0], to: run.at(-1) };
+  }
+  const total = seasons.reduce((sum, s) => sum + s.total, 0).toLocaleString('en-US');
+  const streakText = `${streak.length} ${streak.length === 1 ? 'day' : 'days'}`;
+  const streakDates = `${day(streak.from, streak.from.slice(0, 4) === streak.to.slice(0, 4) ? {} : { year: 'numeric' })} to ${day(streak.to, { year: 'numeric' })}`;
+
+  const H = Math.round(oy + (LENGTH + depth) * b + 46);
+  return svg({
+    width: 840, height: H,
+    label: `Every year on GitHub as a football pitch, one block per day. ${seasons.map((s) => `${s.year}: ${s.total} contributions`).join('. ')}. Longest streak: ${streakText}, ${streakDates}. Best day: ${top}, ${day(best.date, { year: 'numeric' })}.`,
+    css: `${fontFaces(['regular', 'bold', 'mono'])}
+.head{font:400 12px ${MONO};fill:${t.dim}}.big{font:600 24px ${SANS};letter-spacing:-.5px;fill:${t.text}}.huge{font:600 36px ${SANS};letter-spacing:-1px;fill:${t.text}}.small{font:400 13px ${SANS};fill:${t.soft}}.count{font-weight:600;fill:${t.text}}.month{font:400 11px ${MONO};fill:${t.dim}}.flag{font:600 13px ${SANS};fill:${t.text};paint-order:stroke;stroke:${t.card};stroke-width:4px;stroke-linejoin:round}.paint{font-family:${SANS};font-weight:600;letter-spacing:-.08px;fill:${t.soft}}`,
+    body: `${panel(t, 840, H)}<text x="32" y="38" class="head">Every season on GitHub</text>
+${pitches.map((p) => p.ground).join('')}${months}${pitches.map((p) => p.blocks).join('')}<g class="in" style="animation-delay:1.6s">${pitches.map((p) => p.pins).join('')}</g>
+<text x="546" y="58" class="big">${total}</text><text x="546" y="79" class="small">Contributions</text>
+<text x="670" y="58" class="big">${top}</text><text x="670" y="79" class="small">Best day, ${day(best.date, { year: 'numeric' })}</text>
+<text x="32" y="${H - 66}" class="huge">${streakText}</text><text x="32" y="${H - 43}" class="small">Longest streak</text><text x="32" y="${H - 25}" class="small">${streakDates}</text>`,
+  });
+}
+
 const data = await fetchProfile();
 const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Argentina/Buenos_Aires' });
 for (const t of themes) {
   save(path.join(out, `stats-${t.id}.svg`), drawStats(t, data, today));
   save(path.join(out, `skyline-${t.id}.svg`), drawSkyline(t, data));
+  save(path.join(out, `seasons-${t.id}.svg`), drawSeasons(t, data));
   for (const project of projects) {
     const repo = data.repos.get(project.repo);
     if (!repo) console.warn(`::warning::"${project.repo}" was not found as a public repo. Renamed? Its card has no stars.`);

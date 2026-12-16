@@ -56,10 +56,13 @@ export const projects = [
   { repo: '208', description: "Messi's 208 games for Argentina, drawn as a GitHub contribution graph." },
 ];
 
-// Flags on the weekly line. They drop off by themselves once they are older than a year.
+// Flags for the projects, on the weekly line (last 12 months) and on the pitch of their year.
+// `side: 'left'` and `pole` (height) only keep close labels apart on the pitches.
 export const milestones = [
-  { date: '2026-07-09', label: 'Transfergit' },
-  { date: '2026-10-06', label: '208' },
+  { date: '2025-08-20', label: 'UNNE-LSI' },
+  { date: '2025-08-29', label: 'Erdus', side: 'left', pole: 66 },
+  { date: '2026-07-09', label: 'Transfergit', side: 'left', pole: 46 },
+  { date: '2026-10-06', label: '208', side: 'left', pole: 20 },
   { date: '2026-12-13', label: 'Ship BA' },
 ];
 
