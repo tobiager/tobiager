@@ -141,9 +141,30 @@ ${numbers.map(([n, label], i) => `<g class="in" style="animation-delay:${round(i
 <path d="M32 ${base + 0.5}H808" stroke="${t.line}"/>
 <path d="${line}V${base}H32Z" fill="url(#a)" class="in" style="animation-delay:1s"/>
 <path d="${line}" class="line" pathLength="1" fill="none" stroke="${t.accent}" stroke-width="2" stroke-linecap="round"/>
-<g class="in" style="animation-delay:1.8s">${flagSvg}</g>`,
+<g class="in" style="animation-delay:1.8s">${flagSvg}</g>
+<g class="moving"><path d="${line}" pathLength="1" fill="none" stroke="${t.text}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray=".05 2" stroke-dashoffset=".06"><animate attributeName="stroke-dashoffset" begin="3s" dur="8s" repeatCount="indefinite" keyTimes="0;.75;1" values=".05;-.95;-1.1"/></path>
+<circle r="4.5" fill="${t.text}" opacity="0"><animateMotion begin="3s" dur="8s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.75;1" path="${line}"/><animate attributeName="opacity" begin="3s" dur="8s" repeatCount="indefinite" keyTimes="0;.02;.74;.78;1" values="0;1;1;0;0"/></circle>
+<circle cx="${px(best)}" cy="${py(top)}" r="5" fill="none" stroke="${t.accent}" stroke-width="2" opacity="0"><animate attributeName="r" begin="3s" dur="2.6s" repeatCount="indefinite" values="5;16"/><animate attributeName="opacity" begin="3s" dur="2.6s" repeatCount="indefinite" values=".8;0"/></circle></g>`,
   });
 }
+
+// ---- movement shared by the pitches ----
+
+// Blocks grow out of the grass once. Then, every CYCLE seconds, a Mexican wave runs through the weeks.
+const CYCLE = 14;
+const pitchMoves = `
+.block{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes grow{from{transform:scaleY(0)}}
+.wave{animation:wave ${CYCLE}s ease-in-out infinite}
+@keyframes wave{0%,7%,100%{transform:none}3.5%{transform:translateY(-11px)}}
+.cloth{transform-box:fill-box;animation:cloth .9s ease-in-out infinite alternate}
+@keyframes cloth{from{transform:none}to{transform:scaleX(.72) skewY(7deg)}}
+.lit{opacity:0;animation:lit ${CYCLE}s linear infinite}
+@keyframes lit{0%,9%,100%{opacity:0}2%{opacity:.95}}
+.bar{transform-box:fill-box;transform-origin:0 50%;animation:bar .9s ease-out backwards}
+@keyframes bar{from{transform:scaleX(0)}}`;
+const wave = (w, lane, faces) => `<g class="wave" style="animation-delay:${round(3.5 + lane * 0.35 + w * 0.06)}s">${faces}</g>`;
+const block = (w, lane, faces) => `<g class="block" style="animation-delay:${round(0.1 + lane * 0.4 + w * 0.03)}s">${faces}</g>`;
 
 // ---- the year, built on a football pitch ----
 
@@ -200,9 +221,9 @@ function drawSkyline(t, data) {
       const [roof, left, right] = t.blocks[levels[contributionLevel] ?? 0];
       const up = 5 + 80 * Math.sqrt(n / top); // square root, so one huge day does not flatten the year
       const [w0, w1, d0, d1] = [w + inset, w + 1 - inset, weekday + inset, weekday + 1 - inset];
-      return `<path fill="${left}" d="${shape([w0, d1, up], [w1, d1, up], [w1, d1], [w0, d1])}Z"/><path fill="${right}" d="${shape([w1, d1, up], [w1, d0, up], [w1, d0], [w1, d1])}Z"/><path fill="${roof}" d="${shape([w0, d0, up], [w1, d0, up], [w1, d1, up], [w0, d1, up])}Z"/>`;
+      return block(w, 0, `<path fill="${left}" d="${shape([w0, d1, up], [w1, d1, up], [w1, d1], [w0, d1])}Z"/><path fill="${right}" d="${shape([w1, d1, up], [w1, d0, up], [w1, d0], [w1, d1])}Z"/><path fill="${roof}" d="${shape([w0, d0, up], [w1, d0, up], [w1, d1, up], [w0, d1, up])}Z"/>`);
     }).join('');
-    return faces && `<g class="in" style="animation-delay:${round(0.2 + w * 0.02)}s">${faces}</g>`;
+    return faces && wave(w, 0, faces);
   }).join('');
 
   let streak = 0, longest = 0;
@@ -223,14 +244,14 @@ function drawSkyline(t, data) {
     width: 840, height: H,
     label: `The last year as a football pitch, one block per day. ${facts.map(([v, l]) => `${l}: ${v}`).join('. ')}. Commits by project: ${work.map(([n, c]) => `${n} ${c}`).join(', ')}.`,
     css: `${fontFaces(['regular', 'bold', 'mono'])}
-.head{font:400 12px ${MONO};fill:${t.dim}}.big{font:600 24px ${SANS};letter-spacing:-.5px;fill:${t.text}}.small{font:400 13px ${SANS};fill:${t.soft}}.num{font:400 12px ${MONO};fill:${t.soft}}.month{font:400 11px ${MONO};fill:${t.dim}}`,
+.head{font:400 12px ${MONO};fill:${t.dim}}.big{font:600 24px ${SANS};letter-spacing:-.5px;fill:${t.text}}.small{font:400 13px ${SANS};fill:${t.soft}}.num{font:400 12px ${MONO};fill:${t.soft}}.month{font:400 11px ${MONO};fill:${t.dim}}${pitchMoves}`,
     body: `${panel(t, 840, H)}<text x="32" y="38" class="head">One block per day, last 12 months</text>
 ${stripes}<path d="${lines}" fill="none" stroke="${t.chalk}" stroke-width="1.2" stroke-linejoin="round"/>${months}${blocks}
 ${facts.map(([value, label], i) => `<text x="${[456, 588, 690][i]}" y="90" class="big">${value}</text><text x="${[456, 588, 690][i]}" y="111" class="small">${label}</text>`).join('')}
 ${work.length ? `<text x="32" y="${ly - 14}" class="head">Where the work went, in commits</text>` : ''}
 ${work.map(([name, n], i) => {
       const y = ly + i * 22 + 10, w = round(Math.max(3, (n / most) * 110));
-      return `<text x="32" y="${y}" class="small">${escapeXml(clip(name))}</text><rect x="122" y="${y - 8}" width="${w}" height="7" rx="2" fill="${t.accent}"/><text x="${round(122 + w + 8)}" y="${y}" class="num">${n}</text>`;
+      return `<text x="32" y="${y}" class="small">${escapeXml(clip(name))}</text><rect x="122" y="${y - 8}" width="${w}" height="7" rx="2" fill="${t.accent}" class="bar" style="animation-delay:${round(1 + i * 0.12)}s"/><text x="${round(122 + w + 8)}" y="${y}" class="num">${n}</text>`;
     }).join('')}`,
   });
 }
@@ -255,6 +276,13 @@ function drawSeasons(t, { seasons, joined }) {
     const angle = from + ((to - from) * i) / 24;
     return [cw + 1.7 * Math.cos(angle), cd + 1.7 * Math.sin(angle)];
   });
+
+  const all = seasons.flatMap((s) => s.days);
+  let streak = { length: 0, dates: [] }, run = [];
+  for (const d of all) {
+    run = d.contributionCount ? [...run, d.date] : [];
+    if (run.length > streak.length) streak = { length: run.length, from: run[0], to: run.at(-1), dates: run };
+  }
 
   let months = '';
   const pitches = seasons.map(({ year, days, total }, lane) => {
@@ -292,10 +320,13 @@ function drawSeasons(t, { seasons, joined }) {
       const w = week(date), d = o + weekday, up = rise(n);
       const [roof, left, right] = t.blocks[level(n)];
       const [w0, w1, d0, d1] = [w + inset, w + 1 - inset, d + inset, d + 1 - inset];
-      weeks.set(w, `${weeks.get(w) ?? ''}<path fill="${left}" d="${shape([w0, d1, up], [w1, d1, up], [w1, d1], [w0, d1])}Z"/><path fill="${right}" d="${shape([w1, d1, up], [w1, d0, up], [w1, d0], [w1, d1])}Z"/><path fill="${roof}" d="${shape([w0, d0, up], [w1, d0, up], [w1, d1, up], [w0, d1, up])}Z"/>`);
+      // The days of the longest streak light up one after the other.
+      const roofShape = `${shape([w0, d0, up], [w1, d0, up], [w1, d1, up], [w0, d1, up])}Z`;
+      const turn = streak.dates.indexOf(date);
+      const lit = turn < 0 ? '' : `<path class="lit" style="animation-delay:${round(10 + turn * 0.07)}s" fill="${t.text}" d="${roofShape}"/>`;
+      weeks.set(w, (weeks.get(w) ?? '') + block(w, lane, `<path fill="${left}" d="${shape([w0, d1, up], [w1, d1, up], [w1, d1], [w0, d1])}Z"/><path fill="${right}" d="${shape([w1, d1, up], [w1, d0, up], [w1, d0], [w1, d1])}Z"/><path fill="${roof}" d="${roofShape}"/>${lit}`));
     }
-    const blocks = [...weeks].sort((x, y) => x[0] - y[0]).map(([w, faces]) =>
-      `<g class="in" style="animation-delay:${round(0.2 + lane * 0.5 + w * 0.02)}s">${faces}</g>`).join('');
+    const blocks = [...weeks].sort((x, y) => x[0] - y[0]).map(([w, faces]) => wave(w, lane, faces)).join('');
 
     // Corner flags: the day the account was created and the projects that came out that year.
     const pins = [{ date: joined, label: 'Joined GitHub' }, ...milestones].filter((m) => m.date.startsWith(year)).map((m) => {
@@ -304,20 +335,14 @@ function drawSeasons(t, { seasons, joined }) {
       const [x, y] = at(week(m.date) + 0.5, o + d + 0.5, n ? rise(n) : 0);
       const tip = y - (m.pole ?? 26);
       const left = m.side === 'left';
-      return `<path d="M${x} ${y}V${tip}" stroke="${t.text}" stroke-width="1.2"/><path d="M${x} ${tip}l${left ? -9 : 9} 4l${left ? 9 : -9} 4Z" fill="${t.accent}"/><text x="${x + (left ? -14 : 14)}" y="${tip + 8}" text-anchor="${left ? 'end' : 'start'}" class="flag">${escapeXml(m.label)}</text>`;
+      return `<path d="M${x} ${y}V${tip}" stroke="${t.text}" stroke-width="1.2"/><path d="M${x} ${tip}l${left ? -9 : 9} 4l${left ? 9 : -9} 4Z" fill="${t.accent}" class="cloth" style="transform-origin:${left ? '100%' : '0'} 50%"/><text x="${x + (left ? -14 : 14)}" y="${tip + 8}" text-anchor="${left ? 'end' : 'start'}" class="flag">${escapeXml(m.label)}</text>`;
     }).join('');
 
     return { ground: `${grass}<path d="${chalk}" fill="none" stroke="${t.chalk}" stroke-width="1.2" stroke-linejoin="round"/>${paint}${count}`, blocks, pins };
   });
 
   const day = (date, options = {}) => new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC', ...options });
-  const all = seasons.flatMap((s) => s.days);
   const best = all.find((d) => d.contributionCount === top);
-  let streak = { length: 0 }, run = [];
-  for (const d of all) {
-    run = d.contributionCount ? [...run, d.date] : [];
-    if (run.length > streak.length) streak = { length: run.length, from: run[0], to: run.at(-1) };
-  }
   const total = seasons.reduce((sum, s) => sum + s.total, 0).toLocaleString('en-US');
   const streakText = `${streak.length} ${streak.length === 1 ? 'day' : 'days'}`;
   const streakDates = `${day(streak.from, streak.from.slice(0, 4) === streak.to.slice(0, 4) ? {} : { year: 'numeric' })} to ${day(streak.to, { year: 'numeric' })}`;
@@ -327,7 +352,7 @@ function drawSeasons(t, { seasons, joined }) {
     width: 840, height: H,
     label: `Every year on GitHub as a football pitch, one block per day. ${seasons.map((s) => `${s.year}: ${s.total} contributions`).join('. ')}. Longest streak: ${streakText}, ${streakDates}. Best day: ${top}, ${day(best.date, { year: 'numeric' })}.`,
     css: `${fontFaces(['regular', 'bold', 'mono'])}
-.head{font:400 12px ${MONO};fill:${t.dim}}.big{font:600 24px ${SANS};letter-spacing:-.5px;fill:${t.text}}.huge{font:600 36px ${SANS};letter-spacing:-1px;fill:${t.text}}.small{font:400 13px ${SANS};fill:${t.soft}}.count{font-weight:600;fill:${t.text}}.month{font:400 11px ${MONO};fill:${t.dim}}.flag{font:600 13px ${SANS};fill:${t.text};paint-order:stroke;stroke:${t.card};stroke-width:4px;stroke-linejoin:round}.paint{font-family:${SANS};font-weight:600;letter-spacing:-.08px;fill:${t.soft}}`,
+.head{font:400 12px ${MONO};fill:${t.dim}}.big{font:600 24px ${SANS};letter-spacing:-.5px;fill:${t.text}}.huge{font:600 36px ${SANS};letter-spacing:-1px;fill:${t.text}}.small{font:400 13px ${SANS};fill:${t.soft}}.count{font-weight:600;fill:${t.text}}.month{font:400 11px ${MONO};fill:${t.dim}}.flag{font:600 13px ${SANS};fill:${t.text};paint-order:stroke;stroke:${t.card};stroke-width:4px;stroke-linejoin:round}.paint{font-family:${SANS};font-weight:600;letter-spacing:-.08px;fill:${t.soft}}${pitchMoves}`,
     body: `${panel(t, 840, H)}<text x="32" y="38" class="head">Every season on GitHub</text>
 ${pitches.map((p) => p.ground).join('')}${months}${pitches.map((p) => p.blocks).join('')}<g class="in" style="animation-delay:1.6s">${pitches.map((p) => p.pins).join('')}</g>
 <text x="546" y="58" class="big">${total}</text><text x="546" y="79" class="small">Contributions</text>
