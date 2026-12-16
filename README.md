@@ -41,6 +41,8 @@ Always up for a new idea. [Let's talk](https://www.linkedin.com/in/tobias-orban/
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/skyline-dark.svg"><img alt="The last year as a football pitch, one block per day of contributions, with commits by project." src="https://raw.githubusercontent.com/tobiager/tobiager/output/skyline-light.svg" width="100%"></picture>
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/seasons-dark.svg"><img alt="Every year on GitHub as a football pitch, one block per day, with the longest streak and a flag for each project." src="https://raw.githubusercontent.com/tobiager/tobiager/output/seasons-light.svg" width="100%"></picture>
+
 <details>
 <summary><b>My Transfergit card</b></summary>
 <br>

@@ -88,7 +88,7 @@ function pitch(t) {
 
 function drawHero(t, subsets) {
   const photo = fs.readFileSync(asset('photo.jpg')).toString('base64');
-  const typed = typedRoles(286, 176, 20);
+  const typed = typedRoles(306, 176, 20);
   return svg({
     width: 840, height: 300,
     label: `${hero.name}. ${hero.roles[0]}. ${hero.tagline}`,
@@ -98,15 +98,15 @@ function drawHero(t, subsets) {
 .sign{font:400 20px ${MONO};fill:${t.dim}}
 .tag{font:400 16px ${SANS};fill:${t.soft}}
 .caret{fill:${t.accent};animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}`,
-    defs: `${typed.defs}<clipPath id="photo"><rect x="48" y="62" width="176" height="176" rx="4"/></clipPath><clipPath id="edge"><rect x="1" y="1" width="838" height="298" rx="11"/></clipPath>
+    defs: `${typed.defs}<clipPath id="photo"><rect x="44" y="50" width="200" height="200" rx="4"/></clipPath><clipPath id="edge"><rect x="1" y="1" width="838" height="298" rx="11"/></clipPath>
 <radialGradient id="glow"><stop stop-color="${t.accent}" stop-opacity=".16"/><stop offset="1" stop-color="${t.accent}" stop-opacity="0"/></radialGradient>`,
     body: `${panel(t, 840, 300)}
-<g clip-path="url(#edge)"><circle cx="136" cy="150" r="190" fill="url(#glow)"/>${pitch(t)}</g>
-<image href="data:image/jpeg;base64,${photo}" x="48" y="62" width="176" height="176" clip-path="url(#photo)"/>
-<path d="M40 78V54H64M208 54H232V78M232 222V246H208M64 246H40V222" fill="none" stroke="${t.accent}" stroke-width="2"/>
-<text x="259" y="124" class="name">${escapeXml(hero.name)}</text>
-<text x="262" y="176" class="sign">&gt;</text>${typed.body}
-<text x="262" y="220" class="tag">${escapeXml(hero.tagline)}</text>`,
+<g clip-path="url(#edge)"><circle cx="144" cy="150" r="200" fill="url(#glow)"/>${pitch(t)}</g>
+<image href="data:image/jpeg;base64,${photo}" x="44" y="50" width="200" height="200" clip-path="url(#photo)"/>
+<path d="M36 66V42H60M228 42H252V66M252 234V258H228M60 258H36V234" fill="none" stroke="${t.accent}" stroke-width="2"/>
+<text x="279" y="124" class="name">${escapeXml(hero.name)}</text>
+<text x="282" y="176" class="sign">&gt;</text>${typed.body}
+<text x="282" y="220" class="tag">${escapeXml(hero.tagline)}</text>`,
   });
 }
 
