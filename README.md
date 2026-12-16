@@ -1,100 +1,67 @@
-[![Transfergit card](https://transfergit.com/api/svg/tobiager/readme)](https://transfergit.com/tobiager)
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/hero-dark.svg"><img alt="Tobias Orban, software developer. Building open source from Chaco, Argentina." src="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/hero-light.svg" width="100%"></picture>
 
+<p align="center">
+  <a href="https://tobiager.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/social/portfolio-dark.svg"><img alt="Portfolio" src="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/social/portfolio-light.svg" height="44"></picture></a>
+  <a href="https://www.linkedin.com/in/tobias-orban/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/social/linkedin-dark.svg"><img alt="LinkedIn" src="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/social/linkedin-light.svg" height="44"></picture></a>
+  <a href="https://x.com/tobiager"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/social/x-dark.svg"><img alt="X" src="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/social/x-light.svg" height="44"></picture></a>
+  <a href="https://instagram.com/tobias___orban"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/social/instagram-dark.svg"><img alt="Instagram" src="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/social/instagram-light.svg" height="44"></picture></a>
+</p>
 
 <p align="center">
   <img src="https://komarev.com/ghpvc/?username=33Tobias&color=000000" alt="Profile Views"/>
 </p>
 
----
+I'm a **software developer** from Argentina and a fourth-year Information Systems student at [UNNE](https://www.unne.edu.ar). I'm curious by nature: when something interests me, I get into it and usually end up building something around it.
 
-<table align="center" cellspacing="0" cellpadding="0" style="border: 2px solid #3fcf8e; border-radius: 12px; padding: 12px; background-color: #1e1e1e; box-shadow: 0 0 10px rgba(63, 207, 142, 0.5);">
-  <tr>
-    <td>
-        <img src="jagerlogo.gif" alt="Jägermeister logo" width="90" style="margin-right: 15px;" />
-      </a>
-    </td>
-    <td>
-      <h1 style="margin: 10px; padding: 10px; color: white;">What's up I'm Tobias</h1>
-    </td>
-  </tr>
-</table>
+I like the web, open source, football and, lately, making images and video with AI. Some of that has turned into projects, like [a study library for my degree](https://unne-lsi-web.vercel.app), [GitHub cards inspired by the transfer market](https://transfergit.com) and [a tribute to Messi](https://208messi.vercel.app).
 
+Always up for a new idea. [Let's talk](https://www.linkedin.com/in/tobias-orban/).
 
-##  About Me
+### Things I've built
 
-- 🇦🇷 From Argentina
--  **Bachelor's student in Information Systems** @ **UNNE - Universidad Nacional del Nordeste**
--  Currently in **4th year**, always learning and improving
--  Fullstack Developer in progress
-
-<p align="center">
-  <a href="https://unne-lsi-web.vercel.app/estado/#eyJwbGFuIjoiMjAwOSIsIm5hbWUiOiJUb2JpYXMgT3JiYW4iLCJzdGF0ZXMiOnsiYWxnb3JpdG1vcy1lc3RydWN0dXJhcy1pIjp7InMiOjIsIm4iOiJQcm9tb2Npb25hZGEgY29uIDkifSwiYWxnZWJyYSI6eyJzIjoyLCJuIjoiRmluYWwgY29uIDYifSwiYWxnb3JpdG1vcy1lc3RydWN0dXJhcy1paSI6eyJzIjoyLCJuIjoiUHJvbW9jaW9uYWRhIGNvbiA4In0sImxvZ2ljYS1tYXRlbWF0aWNhLWNvbXB1dGFjaW9uYWwiOnsicyI6MiwibiI6IkZpbmFsIGNvbiA5In0sInNpc3RlbWFzLXktb3JnYW5pemFjaW9uZXMiOnsicyI6MiwibiI6IlByb21vY2lvbmFkYSBjb24gNyJ9LCJwYXJhZGlnbWFzLXktbGVuZ3VhamVzIjp7InMiOjIsIm4iOiJGaW5hbCBjb24gNiJ9LCJhcnF1aXRlY3R1cmEteS1vcmdhbml6YWNpb24tZGUtY29tcHV0YWRvcmFzIjp7InMiOjIsIm4iOiJQcm9tb2Npb25hZGEgY29uIDkifSwiY2FsY3Vsby1kaWZlcmVuY2lhbC1lLWludGVncmFsIjp7InMiOjEsIm4iOiIifSwicG9vIjp7InMiOjIsIm4iOiJGaW5hbCBjb24gNyJ9LCJzaXN0ZW1hcy1vcGVyYXRpdm9zIjp7InMiOjIsIm4iOiJGaW5hbCBjb24gNyJ9LCJhZG1pbmlzdHJhY2lvbi15LWdlc3Rpb24tZGUtb3JnYW5pemFjaW9uZXMiOnsicyI6MiwibiI6IkZpbmFsIGNvbiA4In0sImNvbXVuaWNhY2lvbmVzLWRlLWRhdG9zIjp7InMiOjIsIm4iOiJQcm9tb2Npb25hZGEgY29uIDkifSwiaW5nZW5pZXJpYS1kZS1zb2Z0d2FyZS1pIjp7InMiOjEsIm4iOiIifSwidGFsbGVyLWRlLXByb2dyYW1hY2lvbi1pIjp7InMiOjIsIm4iOiJQcm9tb2Npb25hZGEgY29uIDkifSwiYmFzZS1kZS1kYXRvcy1pIjp7InMiOjEsIm4iOiJQcm9tb2Npb25hZGEgY29uIDgifSwicHJvYmFiaWxpZGFkLXktZXN0YWRpc3RpY2EiOnsicyI6MCwibiI6IiJ9LCJ0YWxsZXItZGUtcHJvZ3JhbWFjaW9uLWlpIjp7InMiOjEsIm4iOiJQcm9tb2Npb25hZGEgY29uIDEwIn0sImluZ2xlcy10ZWNuaWNvLWluZm9ybWF0aWNvIjp7InMiOjAsIm4iOiIifSwiaW5nZW5pZXJpYS1kZS1zb2Z0d2FyZS1paSI6eyJzIjoxLCJuIjoiUHJvbW9jaW9uYWRhIGNvbiA3In0sImVjb25vbWlhLWFwbGljYWRhIjp7InMiOjEsIm4iOiJQcm9tb2Npb25hZGEgY29uIDgifX19">
-    <img src="https://raw.githubusercontent.com/tobiager/UNNE-LSI/main/assets/badges/4to-año.PNG" alt="LSI — 4to Año" width="200"/>
-  </a>
+<p>
+  <a href="https://github.com/tobiager/UNNE-LSI"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/project-unne-lsi-dark.svg"><img alt="UNNE-LSI: notes, past exams and study guides for the Information Systems degree at UNNE, in Spanish." src="https://raw.githubusercontent.com/tobiager/tobiager/output/project-unne-lsi-light.svg" width="100%"></picture></a>
+  <br>
+  <a href="https://github.com/tobiager/transfergit"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/project-transfergit-dark.svg"><img alt="transfergit: your GitHub, valued like a football player." src="https://raw.githubusercontent.com/tobiager/tobiager/output/project-transfergit-light.svg" width="100%"></picture></a>
+  <br>
+  <a href="https://github.com/tobiager/Erdus"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/project-erdus-dark.svg"><img alt="Erdus: universal ER diagram converter." src="https://raw.githubusercontent.com/tobiager/tobiager/output/project-erdus-light.svg" width="100%"></picture></a>
+  <br>
+  <a href="https://github.com/tobiager/208"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/project-208-dark.svg"><img alt="208: Messi's 208 games for Argentina as a GitHub contribution graph." src="https://raw.githubusercontent.com/tobiager/tobiager/output/project-208-light.svg" width="100%"></picture></a>
 </p>
 
----
+### What I build with
 
-##  Technologies I use
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/stack-dark.svg"><img alt="Stack: Next.js, React, TypeScript, Tailwind, Spring Boot, PostgreSQL, Supabase and Vercel." src="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/stack-light.svg" width="100%"></picture>
 
-![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
-![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=java&logoColor=white)
-![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
-![SQL](https://img.shields.io/badge/SQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+### Activity
 
----
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/stats-dark.svg"><img alt="Stars, contributions, pull requests and public repos, with contributions per week." src="https://raw.githubusercontent.com/tobiager/tobiager/output/stats-light.svg" width="100%"></picture>
 
-##  GitHub Stats
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/skyline-dark.svg"><img alt="One block per day of contributions over the last year, with streak and languages." src="https://raw.githubusercontent.com/tobiager/tobiager/output/skyline-light.svg" width="100%"></picture>
 
-<p align="center">
-<img alt="Tobiager's Github Stats" src="https://github-stats-extended.vercel.app/api/?username=tobiager&theme=transparent&hide_border=true&show_icons=true&include_all_commits=false&count_private=true" width="48%"/></a>
-<img alt="Tobiager's Top Languages" src="https://github-stats-extended.vercel.app/api/top-langs/?username=tobiager&theme=transparent&hide_border=true&layout=compact&count_private=true&langs_count=10&exclude_repo=UNNE-LSI,github-readme-stats" width="34%"/></a>
-</p>
+<details>
+<summary><b>My Transfergit card</b></summary>
+<br>
 
-<p align="center">
-  <img src="./profile-summary-card-output/transparent/0-profile-details.svg" width="90%" />
-</p>
+[![Transfergit card](https://transfergit.com/api/svg/tobiager/readme)](https://transfergit.com/tobiager)
 
-##  GitHub Streak
+</details>
 
-<!-- comentario
-<p align="center">
-  <img src="https://nirzak-streak-stats.vercel.app/?user=tobiager&theme=transparent&hide_border=true" />
-</p>
--->
+<details open>
+<summary><b>My path so far</b></summary>
+<br>
+
+| Year | Milestone |
+| --- | --- |
+| 2023 | Started the Information Systems degree at UNNE |
+| 2025 | Opened UNNE-LSI and launched Erdus |
+| 2026 | Built Clinicks, a hospital management system, with my university team |
+| 2026 | Launched Transfergit and published 208, a tribute to Messi after his last game for Argentina |
+
+</details>
 
 <p align="center">
-    <img src="https://streak-stats.demolab.com?user=tobiager&theme=transparent&locale=es&short_numbers&hide_border=true"width="70%" />
+  <img src="river.png" alt="River Plate" width="64">
+  <br>
+  <sub>I code, score goals and party. That's all you need to know.</sub>
 </p>
-
----
-
-##  GitHub Contribution Snake
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/github-snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/github-snake.svg" />
-    <img alt="GitHub Contribution Snake" src="https://raw.githubusercontent.com/tobiager/tobiager/output/github-snake.svg" width="1000" />
-  </picture>
-</p>
-
-
----
-
-<p align="center">
-  <img src="river.png" alt="River Plate Logo" width="100"/>
-</p>
-
-<p align="center"><b>🎮❤️⚽️ I code, score goals and party. That’s all you need to know. </b></p>
