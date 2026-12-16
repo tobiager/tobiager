@@ -15,7 +15,7 @@ export const hero = {
     'Software Developer',
     'Next.js + TypeScript',
     'Java + Spring Boot',
-    'Right Winger (RW) · Free Agent',
+    'Left Back (LB) · Free Agent',
   ],
 };
 
