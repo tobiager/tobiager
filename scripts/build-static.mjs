@@ -70,19 +70,20 @@ function typedRoles(x, y, size) {
   return { defs, body };
 }
 
-// A tactics board: the right winger cuts inside and shoots.
+// A tactics board: the left back overlaps down the wing, crosses, and someone heads it in.
 function pitch(t) {
-  const run = 'M632 282 C 676 270, 668 222, 716 212';
-  const shot = 'M716 212 L 838 128';
+  const run = 'M496 26 C 600 14, 700 20, 786 27';
+  const cross = 'C 800 60, 780 120, 752 150';
+  const header = 'L 838 128';
   return `<g fill="none" stroke="${t.line}" stroke-width="1.5">
 <path d="M840 46H704V254H840M840 100H790V200H840M704 108A58 58 0 0 0 704 192"/>
 <path d="M826 1A14 14 0 0 0 839 15M826 299A14 14 0 0 1 839 285"/></g>
-<circle cx="742" cy="150" r="2.5" fill="${t.line}"/>
 <g fill="none" stroke="${t.accent}" stroke-width="1.5" stroke-linecap="round" opacity=".55">
-<path d="${run}" stroke-dasharray="1 6"/><path d="${shot}" stroke-dasharray="7 6"/></g>
-<circle cx="632" cy="282" r="4" fill="none" stroke="${t.accent}" stroke-width="1.5" opacity=".8"/>
-<circle class="moving" r="4.5" fill="${t.accent}"><animateMotion dur="5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;.48;.48;1;1" keyTimes="0;.36;.42;.54;1" path="${run} L 838 128"/>
-<animate attributeName="opacity" dur="5s" repeatCount="indefinite" keyTimes="0;.04;.54;.62;1" values="0;1;1;0;0"/></circle>`;
+<path d="${run}" stroke-dasharray="1 6"/><path d="M786 27 ${cross}" stroke-dasharray="7 6"/><path d="M752 150 ${header}" stroke-dasharray="7 6"/></g>
+<circle cx="496" cy="26" r="4" fill="none" stroke="${t.accent}" stroke-width="1.5" opacity=".8"/>
+<circle cx="752" cy="150" r="4" fill="${t.card}" stroke="${t.accent}" stroke-width="1.5" opacity=".8"/>
+<circle class="moving" r="4.5" fill="${t.accent}"><animateMotion dur="6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0.567;0.567;0.827;1;1" keyTimes="0;.4;.44;.6;.68;1" path="${run} ${cross} ${header}"/>
+<animate attributeName="opacity" dur="6s" repeatCount="indefinite" keyTimes="0;.04;.68;.76;1" values="0;1;1;0;0"/></circle>`;
 }
 
 function drawHero(t, subsets) {

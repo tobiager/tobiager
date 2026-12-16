@@ -11,9 +11,9 @@ export const themes = [
   {
     id: 'dark', accent: accent.dark,
     card: '#0a0a0a', raised: '#121212', line: '#262626', text: '#ededed', soft: '#a1a1a1', dim: '#7d7d7d',
-    // Contribution levels 0-4, as [top, left, right] faces.
+    grass: ['#0f1f17', '#173024'], chalk: '#4a6f5c',
+    // Contribution levels 1-4, as [top, left, right] faces.
     blocks: [
-      ['#17191a', '#101112', '#131415'],
       ['#10452d', '#0a2d1d', '#0d3825'],
       ['#0b7a49', '#075032', '#09653d'],
       ['#05b262', '#037541', '#049452'],
@@ -23,8 +23,8 @@ export const themes = [
   {
     id: 'light', accent: accent.light,
     card: '#ffffff', raised: '#fafafa', line: '#e2e2e2', text: '#0a0a0a', soft: '#5c5c5c', dim: '#757575',
+    grass: ['#f0f7f2', '#e4f0e8'], chalk: '#a9c9b6',
     blocks: [
-      ['#f0f1f1', '#e0e2e1', '#e8eae9'],
       ['#bfe8d0', '#97cdb0', '#abdac0'],
       ['#79cf9f', '#55aa7c', '#67bd8e'],
       ['#2fae6c', '#1f8450', '#27995e'],

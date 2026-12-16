@@ -1,6 +1,6 @@
 // Everything you would normally want to change lives here.
 // hero, socials and stack  -> run `npm run static` and commit assets/
-// projects and languages   -> picked up by the daily GitHub Action
+// everything else          -> picked up by the daily GitHub Action
 
 export const username = 'tobiager';
 
@@ -15,7 +15,7 @@ export const hero = {
     'Software Developer',
     'Next.js + TypeScript',
     'Java + Spring Boot',
-    'Right Winger (RW) · Free Agent',
+    'Left Back (LB) · Free Agent',
   ],
 };
 
@@ -38,6 +38,7 @@ export const stack = [
 ];
 
 // `repo` has to match the repository name on GitHub. Stars and language are live.
+// For a repo that lives in an organization add `owner`, and `title` to show another name.
 export const projects = [
   {
     repo: 'UNNE-LSI',
@@ -45,9 +46,23 @@ export const projects = [
     language: 'in Spanish',
   },
   { repo: 'transfergit', description: 'Your GitHub, valued like a football player. Get a card for your README.' },
+  {
+    owner: 'Big-Brain-Oficial',
+    repo: 'Ship-BA',
+    title: 'Hablar con los ojos',
+    description: 'Lets people with ALS talk and use a computer with their eyes. Hackathon team project.',
+  },
   { repo: 'Erdus', description: 'Universal ER diagram converter: ERDPlus, SQL, Prisma, TypeORM and more.' },
   { repo: '208', description: "Messi's 208 games for Argentina, drawn as a GitHub contribution graph." },
 ];
 
-// Left out of the language breakdown (UNNE-LSI is study material, it would drown the rest).
-export const languagesExclude = ['UNNE-LSI', 'tobiager'];
+// Flags on the weekly line. They drop off by themselves once they are older than a year.
+export const milestones = [
+  { date: '2026-07-09', label: 'Transfergit' },
+  { date: '2026-10-06', label: '208' },
+  { date: '2026-12-13', label: 'Ship BA' },
+];
+
+// "Where the work went": nicer names for some repos, and the ones to leave out.
+export const repoNames = { ISII_26TC_Grupo43: 'Clinicks', 'Ship-BA': 'Ship BA', transfergit: 'Transfergit' };
+export const repoHide = ['tobiager'];
