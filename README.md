@@ -31,6 +31,10 @@ Always up for a new idea. [Let's talk](https://www.linkedin.com/in/tobias-orban/
   <a href="https://github.com/tobiager/208"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/project-208-dark.svg"><img alt="208: Messi's 208 games for Argentina as a GitHub contribution graph." src="https://raw.githubusercontent.com/tobiager/tobiager/output/project-208-light.svg" width="100%"></picture></a>
 </p>
 
+### Open source contributions
+
+<a href="https://github.com/search?q=author%3Atobiager+is%3Apr+is%3Amerged+-user%3Atobiager&type=pullrequests"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/output/contributions-dark.svg"><img alt="Pull requests merged into other open source projects, drawn as passes on a football pitch, with what each one changed." src="https://raw.githubusercontent.com/tobiager/tobiager/output/contributions-light.svg" width="100%"></picture></a>
+
 ### What I build with
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/stack-dark.svg"><img alt="Stack: Next.js, React, TypeScript, Tailwind, Spring Boot, PostgreSQL, Supabase and Vercel." src="https://raw.githubusercontent.com/tobiager/tobiager/main/assets/stack-light.svg" width="100%"></picture>
