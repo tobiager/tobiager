@@ -69,3 +69,20 @@ export const milestones = [
 // "Where the work went": nicer names for some repos, and the ones to leave out.
 export const repoNames = { ISII_26TC_Grupo43: 'Clinicks', 'Ship-BA': 'Ship BA', transfergit: 'Transfergit' };
 export const repoHide = ['tobiager'];
+
+// Pull requests merged into other people's projects show up on their own.
+// Here a project can get a nicer name, and a pull request a plain description (its title is used if not).
+export const contributionNames = {
+  'actualbudget/actual': 'Actual Budget',
+  'apache/superset': 'Apache Superset',
+  'maplibre/maplibre-gl-js': 'MapLibre GL JS',
+  'morluto/rea': 'REA',
+  'nodejs/nodejs.org': 'Node.js website',
+};
+export const contributionTexts = {
+  'actualbudget/actual#10207': 'Calendar report dates now follow the language of the app.',
+  'apache/superset#48850': 'Reviewed the Spanish text of the theme screens.',
+  'maplibre/maplibre-gl-js#9508': 'The scale bar no longer grows past its maximum width.',
+  'morluto/rea#26464': 'The .deb inspector now reads the old < and > version operators.',
+  'nodejs/nodejs.org#9439': 'The History menu in the API docs closes when you click outside it.',
+};

@@ -2,7 +2,7 @@
 // Runs every day in .github/workflows/profile.yml. Needs Node 20+ and nothing else.
 // By hand: GITHUB_TOKEN=$(gh auth token) npm run live
 import path from 'node:path';
-import { username, projects, milestones, repoNames, repoHide } from '../profile.config.mjs';
+import { username, projects, milestones, repoNames, repoHide, contributionNames, contributionTexts } from '../profile.config.mjs';
 import { ROOT, SANS, MONO, themes, compact, escapeXml, fontFaces, icon, outArrow, panel, round, save, svg } from './svg.mjs';
 
 const out = path.resolve(ROOT, process.argv[2] ?? 'dist');
@@ -18,7 +18,7 @@ async function github(query, variables) {
     body: JSON.stringify({ query, variables }),
   });
   const json = await res.json();
-  if (!json.data?.user && !json.data?.repository) throw new Error(`GitHub API: ${res.status} ${JSON.stringify(json.errors ?? json)}`);
+  if (!json.data?.user && !json.data?.repository && !json.data?.search) throw new Error(`GitHub API: ${res.status} ${JSON.stringify(json.errors ?? json)}`);
   return json.data;
 }
 
@@ -63,7 +63,27 @@ async function fetchProfile() {
     work,
     joined: user.createdAt.slice(0, 10),
     seasons: await fetchSeasons(contributionYears),
+    merged: await fetchMerged(),
   };
+}
+
+// Pull requests merged into projects that are not mine or my team's, newest first.
+async function fetchMerged() {
+  const mine = [username, ...projects.map((p) => p.owner).filter(Boolean)];
+  const { search } = await github(
+    'query($q:String!){search(query:$q,type:ISSUE,first:100){nodes{... on PullRequest{number title mergedAt repository{name nameWithOwner stargazerCount}}}}}',
+    { q: `author:${username} is:pr is:merged is:public ${mine.map((owner) => `-user:${owner}`).join(' ')}` },
+  );
+  if (!search?.nodes.length) throw new Error('No merged pull requests found. Keeping the images from the last run.');
+  return search.nodes
+    .map(({ number, title, mergedAt, repository: repo }) => ({
+      number, mergedAt,
+      project: contributionNames[repo.nameWithOwner] ?? repo.name,
+      stars: repo.stargazerCount,
+      // "fix(scope): do this" reads better as "Do this".
+      text: contributionTexts[`${repo.nameWithOwner}#${number}`] ?? title.replace(/^\w+(\([^)]*\))?!?:\s*/, '').replace(/^./, (c) => c.toUpperCase()),
+    }))
+    .sort((x, y) => y.mergedAt.localeCompare(x.mergedAt));
 }
 
 // Every year on GitHub, day by day. Four at most, so the pitches stay readable.
@@ -94,6 +114,65 @@ function drawProject(t, project, repo) {
 <text x="24" y="65" class="text">${escapeXml(project.description)}</text>
 ${stars === null ? '' : `<path transform="translate(30 85)" d="${star}" fill="${t.accent}"/>`}
 <text x="${stars === null ? 24 : 43}" y="90" class="meta">${escapeXml([stars, ...meta].filter((v) => v !== null).join(' · '))}</text>`,
+  });
+}
+
+// ---- pull requests merged elsewhere: passes from the left back, and the match sheet ----
+
+function drawContributions(t, merged, today) {
+  const ROWS = 6;
+  const zone = { timeZone: 'America/Argentina/Buenos_Aires' };
+  const yearOf = (date) => new Date(date).toLocaleDateString('en-US', { year: 'numeric', ...zone });
+  const when = (date) => new Date(date).toLocaleDateString('en-US', { month: 'short', ...(today.endsWith(yearOf(date)) ? { day: 'numeric' } : { year: 'numeric' }), ...zone });
+  const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+  // Octicons git-merge, MIT.
+  const mergeIcon = (x, y, size) => `<path transform="translate(${round(x)} ${y}) scale(${size / 16})" fill="${t.accent}" d="M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z"/>`;
+
+  // The pitch. One player per project, so two pull requests to the same one share a pass.
+  const [x0, x1, y0, y1] = [32, 808, 62, 298];
+  const mid = (x0 + x1) / 2, cy = (y0 + y1) / 2, stripe = (x1 - x0) / 8;
+  const grass = Array.from({ length: 8 }, (_, i) => `<rect x="${x0 + i * stripe}" y="${y0}" width="${stripe}" height="${y1 - y0}" fill="${t.grass[i % 2]}"/>`).join('');
+  const box = (x, s) => `M${x} ${cy - 72}h${s * 92}v144h${-s * 92}M${x} ${cy - 34}h${s * 36}v68h${-s * 36}M${x + s * 92} ${cy - 26}a40 40 0 0 ${s > 0 ? 1 : 0} 0 52`;
+  const chalk = `M${x0} ${y0}H${x1}V${y1}H${x0}ZM${mid} ${y0}V${y1}M${mid - 44} ${cy}a44 44 0 1 0 88 0a44 44 0 1 0-88 0${box(x0, 1)}${box(x1, -1)}`;
+
+  const byProject = new Map();
+  for (const pr of merged) byProject.set(pr.project, [...(byProject.get(pr.project) ?? []), pr]);
+  const spots = [[520, 104], [545, 254], [500, 180], [282, 262], [300, 110], [262, 190]];
+  const [mx, my] = [124, 112];
+  const team = [...byProject].slice(0, spots.length);
+  const loop = team.length * 2.6; // seconds until every project has received the ball
+  const passes = team.map(([project, prs], i) => {
+    const [x, y] = spots[i];
+    const bend = (x - mx) * (y < my + 20 ? -0.17 : 0.09);
+    const path = `M${mx} ${my}Q${round((mx + x) / 2)} ${round((my + y) / 2 + bend)} ${x} ${y}`;
+    const at = (k) => Math.min(1, (i + k) / team.length).toFixed(4);
+    const timing = `dur="${round(loop)}s" begin="1.2s" repeatCount="indefinite"`;
+    const detail = prs.length > 1 ? `${prs.length} pull requests` : `#${prs[0].number}`;
+    return {
+      line: `<path d="${path}" fill="none" stroke="${t.accent}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="7 6" opacity=".7"/>`,
+      player: `<g class="in" style="animation-delay:${round(0.3 + i * 0.15)}s"><circle cx="${x}" cy="${y}" r="15" fill="${t.card}" stroke="${t.accent}" stroke-width="1.8"/>${mergeIcon(x - 7.5, y - 7.5, 15)}<text x="${x + 26}" y="${y - 1}" class="flag">${escapeXml(clip(project, 17))}</text><text x="${x + 26}" y="${y + 16}" class="pass">${detail}</text></g>`,
+      ball: `<circle r="5" fill="${t.text}" opacity="0"><animateMotion ${timing} calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;${at(0)};${at(0.62)};1" path="${path}"/><animate attributeName="opacity" ${timing} calcMode="discrete" keyTimes="0;${at(0.001)};${at(0.62)}" values="0;1;0"/></circle><circle cx="${x}" cy="${y}" r="15" fill="none" stroke="${t.accent}" stroke-width="2" opacity="0"><animate attributeName="r" ${timing} keyTimes="0;${at(0.62)};${at(0.95)};1" values="15;15;32;32"/><animate attributeName="opacity" ${timing} keyTimes="0;${at(0.62)};${at(0.63)};${at(0.95)};1" values="0;0;.9;0;0"/></circle>`,
+    };
+  });
+
+  // The match sheet.
+  const list = merged.slice(0, ROWS), rest = merged.length - list.length;
+  const ROW = 62, top = y1 + 14, H = top + list.length * ROW + (rest ? 38 : 12);
+  const sheet = list.map((pr, i) => {
+    const y = top + i * ROW, number = `#${pr.number}`;
+    return `${i ? `<path d="M32 ${y + 0.5}H808" stroke="${t.line}"/>` : ''}${i < list.length - 1 ? `<path d="M126 ${y + 34}V${y + ROW + 20}" stroke="${t.line}" stroke-width="1.5"/>` : ''}<g class="in" style="animation-delay:${round(0.5 + i * 0.12)}s"><text x="32" y="${y + 31}" class="meta">${when(pr.mergedAt)}</text><circle cx="126" cy="${y + 27}" r="5" fill="${t.accent}" stroke="${t.card}" stroke-width="2"/><text x="152" y="${y + 29}" class="title">${escapeXml(clip(pr.project, 40))}</text><text x="152" y="${y + 49}" class="text">${escapeXml(clip(pr.text, 76))}</text>${mergeIcon(784 - number.length * 7.5, y + 18, 15)}<text x="808" y="${y + 31}" text-anchor="end" class="meta">${number}</text><text x="808" y="${y + 49}" text-anchor="end" class="head">${compact(pr.stars)} ${pr.stars === 1 ? 'star' : 'stars'}</text></g>`;
+  }).join('');
+
+  return svg({
+    width: 840, height: H,
+    label: `Pull requests merged into other projects. ${list.map((pr) => `${pr.project}, number ${pr.number}: ${pr.text}`).join(' ')}`,
+    css: `${fontFaces(['regular', 'bold', 'mono'])}
+.head{font:400 12px ${MONO};fill:${t.dim}}.title{font:600 17px ${SANS};fill:${t.text}}.text{font:400 14px ${SANS};fill:${t.soft}}.meta{font:400 12.5px ${MONO};fill:${t.soft}}
+.flag,.pass{paint-order:stroke;stroke:${t.grass[0]};stroke-width:4px;stroke-linejoin:round}.flag{font:600 15px ${SANS};fill:${t.text}}.pass{font:400 12.5px ${MONO};fill:${t.soft}}.shirt{font:600 12px ${SANS};fill:${t.card}}`,
+    body: `${panel(t, 840, H)}<text x="32" y="38" class="head">Pull requests merged into other projects</text><text x="808" y="38" text-anchor="end" class="head">Updated ${escapeXml(today)}</text>
+${grass}<path d="${chalk}" fill="none" stroke="${t.chalk}" stroke-width="1.2" stroke-linejoin="round"/>${passes.map((p) => p.line).join('')}${passes.map((p) => p.player).join('')}
+<circle cx="${mx}" cy="${my}" r="15" fill="${t.accent}"/><text x="${mx}" y="${my + 4.5}" text-anchor="middle" class="shirt">LB</text><text x="${mx}" y="${my - 23}" text-anchor="middle" class="flag">${username}</text><g class="moving">${passes.map((p) => p.ball).join('')}</g>
+${sheet}${rest ? `<path d="M32 ${H - 37.5}H808" stroke="${t.line}"/><text x="808" y="${H - 14}" text-anchor="end" class="head">and ${rest} more</text>` : ''}`,
   });
 }
 
@@ -364,6 +443,7 @@ ${pitches.map((p) => p.ground).join('')}${months}${pitches.map((p) => p.blocks).
 const data = await fetchProfile();
 const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Argentina/Buenos_Aires' });
 for (const t of themes) {
+  save(path.join(out, `contributions-${t.id}.svg`), drawContributions(t, data.merged, today));
   save(path.join(out, `stats-${t.id}.svg`), drawStats(t, data, today));
   save(path.join(out, `skyline-${t.id}.svg`), drawSkyline(t, data));
   save(path.join(out, `seasons-${t.id}.svg`), drawSeasons(t, data));
